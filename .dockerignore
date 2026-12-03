@@ -1,0 +1,9 @@
+.git
+.gitignore
+.github
+__pycache__
+*.py[codz]
+downloads
+musicdl_outputs
+*.md
+screenshot.png
