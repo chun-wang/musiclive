@@ -127,6 +127,7 @@ function addRow(t) {
     </div>
     <div class="r-album">${esc(t.album) || '—'}</div>
     <div class="r-dur">${esc(t.duration) || '—'}</div>
+    <div class="r-fmt ${t.lossless ? 'lossless' : ''}">${esc((t.ext || '').toUpperCase()) || '—'}</div>
     <div class="r-size ${t.lossless ? 'lossless' : ''}">${esc(t.file_size) || '—'}</div>
     <div class="r-src"><span class="tag">${esc(t.source)}</span></div>
     <div class="r-act">

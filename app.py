@@ -34,13 +34,13 @@ STATIC_DIR = os.path.join(HERE, 'static')
 DOWNLOAD_DIR = os.path.join(HERE, 'downloads')
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
-# All sources we expose. Only Migu is enabled by default (per requirement);
+# All sources we expose. Netease and QQ are enabled by default (per requirement);
 # the others are one toggle away in the UI.
 SUPPORTED_SOURCES = {
-    'MiguMusicClient':    {'label': '咪咕音乐', 'short': 'Migu',    'default': True},
-    'NeteaseMusicClient': {'label': '网易云音乐', 'short': 'Netease', 'default': False},
+    'MiguMusicClient':    {'label': '咪咕音乐', 'short': 'Migu',    'default': False},
+    'NeteaseMusicClient': {'label': '网易云音乐', 'short': 'Netease', 'default': True},
     'KuwoMusicClient':    {'label': '酷我音乐', 'short': 'Kuwo',    'default': False},
-    'QQMusicClient':      {'label': 'QQ音乐',   'short': 'QQ',      'default': False},
+    'QQMusicClient':      {'label': 'QQ音乐',   'short': 'QQ',      'default': True},
 }
 SOURCE_ORDER = ['MiguMusicClient', 'NeteaseMusicClient', 'KuwoMusicClient', 'QQMusicClient']
 
@@ -117,6 +117,34 @@ class _NullProgress:
     def __getattr__(self, _): return lambda *a, **k: None
 
 
+def _filesize(song_info):
+    '''Prefer musicdl's formatted size; fall back to raw bytes if missing.'''
+    raw = getattr(song_info, 'file_size', None)
+    if raw:
+        return str(raw)
+    try:
+        size = float(getattr(song_info, 'file_size_bytes', None))
+    except (TypeError, ValueError):
+        return ''
+    return f'{size / 1048576:.2f} MB' if size > 0 else ''
+
+
+def _mmss(song_info):
+    '''Format duration as MM:SS with no hours (minutes may exceed 59).'''
+    secs = getattr(song_info, 'duration_s', None)
+    if secs is None:
+        raw = str(getattr(song_info, 'duration', '') or '').strip()
+        parts = raw.split(':') if raw else []
+        try:
+            secs = sum(float(p) * (60 ** i) for i, p in enumerate(reversed(parts)))
+        except ValueError:
+            secs = None
+    if secs is None:
+        return '' if getattr(song_info, 'duration', None) is None else str(song_info.duration)
+    total = max(0, int(float(secs)))
+    return f'{total // 60}:{total % 60:02d}'
+
+
 def _track_payload(song_info, token):
     '''Serialize a SongInfo into the minimal JSON the frontend needs.'''
     def s(v):
@@ -130,8 +158,8 @@ def _track_payload(song_info, token):
         'singers': s(song_info.singers) or '未知艺人',
         'album': s(song_info.album),
         'ext': ext,
-        'file_size': s(song_info.file_size),
-        'duration': s(song_info.duration),
+        'file_size': _filesize(song_info),
+        'duration': _mmss(song_info),
         'cover_url': s(song_info.cover_url),
         'has_lyric': bool(getattr(song_info, 'lyric', None)),
         'lossless': ext in {'flac', 'wav', 'ape', 'alac'},
@@ -274,8 +302,12 @@ def run_download(download_id, token):
         _set_dl(download_id, status='error', message='该曲目没有可用的下载地址')
         return
 
-    source = entry['source']
-    sub = os.path.join(DOWNLOAD_DIR, SUPPORTED_SOURCES.get(source, {}).get('short', source))
+    def segment(value, fallback):
+        text = ('' if value is None else str(value)).strip()
+        return _safe_name(text) if text else fallback
+    singer = segment(getattr(song, 'singers', None), '未知歌手')
+    album = segment(getattr(song, 'album', None), '未知专辑')
+    sub = os.path.join(DOWNLOAD_DIR, singer, album)
     os.makedirs(sub, exist_ok=True)
     ext = (str(song.ext) or 'mp3').lstrip('.')
     fname = f"{_safe_name(str(song.song_name))} - {_safe_name(str(song.singers))}.{ext}"
