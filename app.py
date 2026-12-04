@@ -45,7 +45,7 @@ SUPPORTED_SOURCES = {
 SOURCE_ORDER = ['MiguMusicClient', 'NeteaseMusicClient', 'KuwoMusicClient', 'QQMusicClient']
 
 SEARCH_SIZE_PER_SOURCE = 8       # how many tracks to try to resolve per source
-PER_SOURCE_TIMEOUT = 35          # seconds before a hanging source is abandoned
+PER_SOURCE_TIMEOUT = 60          # seconds before a hanging source is abandoned
 RESULT_EXT_TO_MIME = {
     'mp3': 'audio/mpeg', 'flac': 'audio/flac', 'wav': 'audio/wav',
     'm4a': 'audio/mp4', 'aac': 'audio/aac', 'ape': 'audio/x-ape', 'ogg': 'audio/ogg',
