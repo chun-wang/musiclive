@@ -21,6 +21,7 @@ musicdl's search is slow because it resolves the **real audio URL for every sing
 - **Watchdog timeout.** Any source that hangs longer than `PER_SOURCE_TIMEOUT` seconds is dropped and flagged, so one stuck platform can never freeze the whole UI.
 - **Instant playback.** The direct URL is already resolved during search, so playback streams through a backend proxy (with HTTP Range support for seeking) — no need to download the full track first.
 - **Live download progress.** Chunked downloads report downloaded MB and speed in real time.
+- **Automatic tag completion.** After downloading, missing title / artist / album / cover / lyrics are filled from the search result for common formats (MP3, FLAC, OGG/Opus, M4A, WAV, AIFF, WMA, APEv2); existing tags are never overwritten.
 
 ## Run
 
@@ -47,6 +48,7 @@ Use `PORT=8080 python app.py` to pick a different port. Downloaded files are sav
 
 ```
 app.py             Flask backend: streaming search (SSE) / audio proxy (Range) / cover proxy / download progress (SSE)
+tagging.py         Metadata writer (mutagen): fills missing title/artist/album/cover/lyrics
 static/index.html  UI markup
 static/style.css   Visual styling (dark "recording-studio" theme)
 static/app.js      Frontend logic: streaming render / Web Audio spectrum / synced lyrics / downloads

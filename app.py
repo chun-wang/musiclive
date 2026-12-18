@@ -25,6 +25,8 @@ from flask import Flask, request, Response, jsonify, send_from_directory, stream
 
 from musicdl import musicdl
 
+from tagging import fill_missing_tags
+
 
 # ---------------------------------------------------------------------------
 # configuration
@@ -337,9 +339,22 @@ def run_download(download_id, token):
                         speed = (done - last_bytes) / (now - last)
                         _set_dl(download_id, downloaded=done, total=total, speed=speed)
                         last, last_bytes = now, done
+            # Embed title/artist/album/cover/lyrics for fields the file lacks.
+            _set_dl(download_id, status='tagging')
+            try:
+                tag_result = fill_missing_tags(tmp, song, headers=entry['headers'],
+                                               cookies=entry['cookies'])
+            except Exception as err:
+                tag_result = {
+                    'supported': False, 'format': '', 'changed': False,
+                    'warnings': [f'标签处理异常: {err}'],
+                    'title': 'skipped', 'artist': 'skipped', 'album': 'skipped',
+                    'cover': 'skipped', 'lyrics': 'skipped',
+                }
             os.replace(tmp, path)
             _set_dl(download_id, status='done', downloaded=done,
-                    total=total or done, speed=0, name=fname, path=path)
+                    total=total or done, speed=0, name=fname, path=path,
+                    tags=tag_result)
     except Exception as err:
         _set_dl(download_id, status='error', message=str(err))
 

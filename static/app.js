@@ -406,11 +406,19 @@ function trackDownload(id, item, btn) {
     bar.style.width = (total ? pct : 8) + '%';
     prog.textContent = mb(done) + (total ? ' / ' + mb(total) : '');
     if (d.status === 'downloading' && d.speed) s.textContent = mb(d.speed) + '/s';
+    if (d.status === 'tagging') { s.textContent = '写入标签…'; return; }
     if (d.status === 'done') {
       item.classList.add('done');
       bar.style.width = '100%';
       prog.textContent = mb(d.total || done);
       s.textContent = '完成';
+      const note = tagNoteText(d.tags);
+      if (note) {
+        const div = document.createElement('div');
+        div.className = 'dl-tags';
+        div.textContent = note;
+        item.appendChild(div);
+      }
       const a = document.createElement('a');
       a.className = 'dl-save'; a.href = `/api/file/${id}`; a.textContent = '↓ 保存到本地';
       a.setAttribute('download', '');
@@ -420,6 +428,27 @@ function trackDownload(id, item, btn) {
     }
   });
   es.onerror = () => { es.close(); if (btn) btn.classList.remove('busy'); };
+}
+function tagNoteText(tags) {
+  if (!tags) return '';
+  const labels = { title: '歌名', artist: '歌手', album: '专辑', cover: '封面', lyrics: '歌词' };
+  if (!tags.supported) {
+    const why = tags.warnings && tags.warnings.length ? tags.warnings[0] : '';
+    return '未写入标签' + (why ? '：' + why : '（该格式不支持）');
+  }
+  const keys = Object.keys(labels);
+  const written = keys.filter(k => tags[k] === 'written').map(k => labels[k]);
+  const failed = keys.filter(k => tags[k] === 'failed').map(k => labels[k]);
+  const missing = keys.filter(k => tags[k] === 'missing').map(k => labels[k]);
+  const existing = keys.filter(k => tags[k] === 'existing').length;
+  const parts = [];
+  if (written.length) parts.push('已补全标签：' + written.join('/'));
+  else if (existing === keys.length) parts.push('标签已完整');
+  else parts.push('无可补全的标签');
+  if (failed.length) parts.push('写入失败：' + failed.join('/'));
+  if (missing.length) parts.push('结果中缺少：' + missing.join('/'));
+  if (tags.warnings && tags.warnings.length) parts.push(tags.warnings[0]);
+  return parts.join(' · ');
 }
 function mb(b) { return (b / 1048576).toFixed(1) + 'MB'; }
 

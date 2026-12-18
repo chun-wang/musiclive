@@ -201,6 +201,7 @@ body{display:grid;grid-template-rows:auto auto 1fr var(--player-h);height:100vh}
 .dl-item.done .dl-stat .s{color:var(--mint)}
 .dl-item.error .dl-bar i{background:#ff5a6e;width:100%!important}
 .dl-item.error .dl-stat .s{color:#ff8a96}
+.dl-item .dl-tags{margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5;word-break:break-word}
 .dl-item .dl-save{margin-top:9px;font-size:12px;color:var(--mint);font-weight:500;display:inline-block}
 .dl-item .dl-save:hover{text-decoration:underline}
 .dl-empty{color:var(--muted-2);font-size:13px;text-align:center;margin-top:40px}

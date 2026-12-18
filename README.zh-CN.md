@@ -20,6 +20,7 @@ musicdl 的搜索很慢，因为它会为**每一条结果**实时解析真正�
 - **看门狗超时**：任何源若卡住超过 `PER_SOURCE_TIMEOUT` 秒就被丢弃并标记，绝不拖垮整个界面。
 - **即点即放**：搜索时已解析出直链，播放走后端代理（支持 Range 拖动进度），无需先下载整首。
 - **下载实时进度**：分块下载，实时显示已下载 MB 与速度。
+- **自动补全标签**：下载完成后，若文件缺少歌名 / 歌手 / 专辑 / 封面 / 歌词，会用搜索结果自动补齐，支持 MP3、FLAC、OGG/Opus、M4A、WAV、AIFF、WMA、APEv2 等常见格式；已有的标签不会被覆盖。
 
 ## 运行
 
@@ -46,6 +47,7 @@ python app.py
 
 ```
 app.py             Flask 后端：流式搜索(SSE) / 音频代理(Range) / 封面代理 / 下载进度(SSE)
+tagging.py         标签写入模块（mutagen）：补齐缺失的歌名/歌手/专辑/封面/歌词
 static/index.html  界面结构
 static/style.css   视觉样式（深色"录音棚"主题）
 static/app.js      前端逻辑：流式渲染 / Web Audio 频谱 / 同步歌词 / 下载
