@@ -24,6 +24,8 @@ musicdl 的搜索很慢，因为它会为**每一条结果**实时解析真正�
 
 ## 运行
 
+Windows 下双击 `start.bat`（或在终端运行它）即可启动，脚本会自动设置 UTF-8 编码并安装缺失依赖。也可手动运行：
+
 ```bash
 pip install -r requirements.txt
 python app.py
@@ -48,6 +50,7 @@ python app.py
 ```
 app.py             Flask 后端：流式搜索(SSE) / 音频代理(Range) / 封面代理 / 下载进度(SSE)
 tagging.py         标签写入模块（mutagen）：补齐缺失的歌名/歌手/专辑/封面/歌词
+start.bat          Windows 本地一键启动脚本
 static/index.html  界面结构
 static/style.css   视觉样式（深色"录音棚"主题）
 static/app.js      前端逻辑：流式渲染 / Web Audio 频谱 / 同步歌词 / 下载

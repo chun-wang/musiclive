@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# musiclive
-=======
 <div align="right">
 
 **English** · [简体中文](README.zh-CN.md)
@@ -24,6 +21,10 @@ musicdl's search is slow because it resolves the **real audio URL for every sing
 - **Automatic tag completion.** After downloading, missing title / artist / album / cover / lyrics are filled from the search result for common formats (MP3, FLAC, OGG/Opus, M4A, WAV, AIFF, WMA, APEv2); existing tags are never overwritten.
 
 ## Run
+
+On Windows, double-click `start.bat` (or run it from a terminal). It sets UTF-8, installs missing dependencies, and starts the server.
+
+Or run manually:
 
 ```bash
 pip install -r requirements.txt
@@ -49,6 +50,7 @@ Use `PORT=8080 python app.py` to pick a different port. Downloaded files are sav
 ```
 app.py             Flask backend: streaming search (SSE) / audio proxy (Range) / cover proxy / download progress (SSE)
 tagging.py         Metadata writer (mutagen): fills missing title/artist/album/cover/lyrics
+start.bat          Windows one-click local launcher
 static/index.html  UI markup
 static/style.css   Visual styling (dark "recording-studio" theme)
 static/app.js      Frontend logic: streaming render / Web Audio spectrum / synced lyrics / downloads
@@ -67,4 +69,3 @@ For member-quality audio, pass `default_search_cookies` to the relevant source i
 ## Credits
 
 Built on [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl). All search and audio-resolution logic comes from musicdl; this project adds the streaming web UI, player, and download experience.
->>>>>>> 6a8aee8 (init)
