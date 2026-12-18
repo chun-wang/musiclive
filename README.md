@@ -62,6 +62,8 @@ Constants at the top of `app.py`:
 
 - `SUPPORTED_SOURCES` — add or remove music sources, change which are on by default.
 - `SEARCH_SIZE_PER_SOURCE` — how many tracks to resolve per source (larger = slower).
+- `SEARCH_PAGE_SIZE` — tracks per search page. musicdl resolves results within a page sequentially, so a smaller page creates more page threads and resolves more tracks concurrently; total concurrency per source is `ceil(SEARCH_SIZE_PER_SOURCE / SEARCH_PAGE_SIZE)`.
+- `CLIENT_THREADINGS` — per-source concurrency limit (default: Netease 8, QQ 4; other sources fall back to 5). It is passed to `musicdl.MusicClient(clients_threadings=...)` and also enforced on the streaming search path, so a source never runs more page threads than its limit; effective concurrency is `min(CLIENT_THREADINGS[source], ceil(SEARCH_SIZE_PER_SOURCE / SEARCH_PAGE_SIZE))`.
 - `PER_SOURCE_TIMEOUT` — per-source timeout in seconds.
 
 For member-quality audio, pass `default_search_cookies` to the relevant source inside `ClientManager._build()`, following the official musicdl docs.

@@ -62,6 +62,8 @@ static/app.js      前端逻辑：流式渲染 / Web Audio 频谱 / 同步歌词
 
 - `SUPPORTED_SOURCES` —— 增删音乐源、改默认开关。
 - `SEARCH_SIZE_PER_SOURCE` —— 每个源尝试解析的歌曲数（越大越慢）。
+- `SEARCH_PAGE_SIZE` —— 每个搜索页尝试解析的歌曲数。musicdl 在同一页内是逐条串行解析的，因此调小该值会生成更多搜索页并发线程，每个源的并发数为 `ceil(SEARCH_SIZE_PER_SOURCE / SEARCH_PAGE_SIZE)`。
+- `CLIENT_THREADINGS` —— 每个源的并发上限（默认网易云 8、QQ 4，其他源回退为 5）。既传给 `musicdl.MusicClient(clients_threadings=...)`，也用于限制流式搜索路径的搜索页线程数，因此每个源的实际并发为 `min(CLIENT_THREADINGS[source], ceil(SEARCH_SIZE_PER_SOURCE / SEARCH_PAGE_SIZE))`。
 - `PER_SOURCE_TIMEOUT` —— 单源超时秒数。
 
 如需会员音质，可在 `ClientManager._build()` 里给对应源加 `default_search_cookies`，用法同 musicdl 官方文档。

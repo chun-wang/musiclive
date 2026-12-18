@@ -47,6 +47,11 @@ SUPPORTED_SOURCES = {
 SOURCE_ORDER = ['MiguMusicClient', 'NeteaseMusicClient', 'KuwoMusicClient', 'QQMusicClient']
 
 SEARCH_SIZE_PER_SOURCE = 8       # how many tracks to try to resolve per source
+SEARCH_PAGE_SIZE = 2             # tracks per search page; smaller = more page threads running concurrently
+CLIENT_THREADINGS = {            # per-source concurrency limit (musicdl clients_threadings)
+    'NeteaseMusicClient': 8,
+    'QQMusicClient': 4,
+}
 PER_SOURCE_TIMEOUT = 60          # seconds before a hanging source is abandoned
 RESULT_EXT_TO_MIME = {
     'mp3': 'audio/mpeg', 'flac': 'audio/flac', 'wav': 'audio/wav',
@@ -63,10 +68,12 @@ class ClientManager:
         self._mc = None
 
     def _build(self):
-        cfg = {s: {'search_size_per_source': SEARCH_SIZE_PER_SOURCE, 'disable_print': True}
+        cfg = {s: {'search_size_per_source': SEARCH_SIZE_PER_SOURCE,
+                   'search_size_per_page': SEARCH_PAGE_SIZE, 'disable_print': True}
                for s in SUPPORTED_SOURCES}
         return musicdl.MusicClient(music_sources=list(SUPPORTED_SOURCES.keys()),
-                                   init_music_clients_cfg=cfg)
+                                   init_music_clients_cfg=cfg,
+                                   clients_threadings=CLIENT_THREADINGS)
 
     def client(self, source):
         with self._lock:
@@ -193,10 +200,13 @@ def search_stream(keyword, sources):
                 return
             buckets = [[] for _ in search_urls]
             threads = []
+            # 单源并发上限：最多同时跑 CLIENT_THREADINGS 个搜索页线程
+            page_limit = max(1, int(CLIENT_THREADINGS.get(source, 5)))
+            page_sem = threading.Semaphore(page_limit)
             for i, url in enumerate(search_urls):
                 t = threading.Thread(
-                    target=_safe_search,
-                    args=(client, keyword, url, buckets[i], progress),
+                    target=_bounded_search,
+                    args=(client, keyword, url, buckets[i], progress, page_sem),
                     daemon=True,
                 )
                 t.start()
@@ -244,6 +254,11 @@ def search_stream(keyword, sources):
             total += 1
         yield msg
     yield f'event: done\ndata: {{"count": {total}}}\n\n'
+
+
+def _bounded_search(client, keyword, url, bucket, progress, sem):
+    with sem:
+        _safe_search(client, keyword, url, bucket, progress)
 
 
 def _safe_search(client, keyword, url, bucket, progress):
